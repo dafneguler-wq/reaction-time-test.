@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reaction Time Test — IB Maths IA</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+
+    #app {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      max-width: 560px;
+      width: 100%;
+      padding: 32px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #1a1a1a;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #444;
+      margin-bottom: 4px;
+      margin-top: 12px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #4a7fcb;
+    }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #1d4ed8; }
+    .btn.secondary { background: #fff; color: #2563eb; border: 2px solid #2563eb; }
+    .btn.secondary:hover { background: #eff6ff; }
+    .btn.green { background: #16a34a; }
+    .btn.green:hover { background: #15803d; }
+
+    .error {
+      font-size: 12px;
+      color: #dc2626;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .instructions {
+      background: #f0f4ff;
+      border-left: 4px solid #2563eb;
+      border-radius: 0 6px 6px 0;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #1a1a1a;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    /* Black test screen */
+    #test-screen {
+      display: none;
+      width: 100%;
+      height: 320px;
+      background: #000;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+
+    #test-screen.visible { display: flex; }
+
+    #wait-msg {
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    #red-circle {
+      display: none;
+      width: 100px;
+      height: 100px;
+      background: #dc2626;
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+
+    #red-circle.show { display: block; }
+
+    /* Result display */
+    .result-card {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .result-ms {
+      font-size: 48px;
+      font-weight: bold;
+      color: #16a34a;
+    }
+
+    .result-sub {
+      font-size: 14px;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    /* Data table */
+    .table-wrap { overflow-x: auto; margin-top: 20px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      background: #f1f5f9;
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: bold;
+      border-bottom: 1px solid #e2e8f0;
+      color: #374151;
+    }
+
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1a1a1a;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .tag-practice { background: #fef3c7; color: #92400e; }
+    .tag-recorded { background: #dcfce7; color: #166534; }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+      color: #374151;
+    }
+
+    .summary-row span:last-child { font-weight: bold; color: #1a1a1a; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- STEP 1: Participant form -->
+  <div id="step-form" class="step active">
+    <h1>Reaction Time Test</h1>
+    <p class="subtitle">IB Mathematics IA &nbsp;·&nbsp; Candidate: mlq857 &nbsp;·&nbsp; Dafne Güler</p>
+
+    <label for="inp-name">Participant name</label>
+    <input type="text" id="inp-name" placeholder="e.g. John Smith">
+
+    <div class="row3">
+      <div>
+        <label for="inp-age">Age (yrs)</label>
+        <input type="number" id="inp-age" min="25" max="70" placeholder="25–70">
+      </div>
+      <div>
+        <label for="inp-gender">Gender</label>
+        <select id="inp-gender">
+          <option value="">Select</option>
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+      </div>
+      <div>
+        <label for="inp-hand">Dominant hand</label>
+        <select id="inp-hand">
+          <option value="">Select</option>
+          <option>Right</option>
+          <option>Left</option>
+          <option>Ambidextrous</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="inp-sleep">Hours of sleep last night</label>
+    <input type="number" id="inp-sleep" min="0" max="24" step="0.5" placeholder="e.g. 7.5">
+
+    <p class="error" id="form-err">Please fill in all fields. Age must be between 25 and 70.</p>
+    <button class="btn" onclick="submitForm()">Continue to practice round →</button>
+  </div>
+
+  <!-- STEP 2: Practice instructions -->
+  <div id="step-practice-intro" class="step">
+    <h1>Practice Round <span class="tag tag-practice">Not recorded</span></h1>
+    <p class="subtitle">Get familiar with the test before the real trial.</p>
+    <div class="instructions">
+      A <strong>black screen</strong> will appear. After a random delay of <strong>2–6 seconds</strong>,
+      a <strong style="color:#dc2626">red circle</strong> will appear. Click it as fast as you can.<br><br>
+      This is a <strong>practice round</strong> — your result will not be saved.
+    </div>
+    <button class="btn" onclick="startTrial('practice')">Start practice →</button>
+  </div>
+
+  <!-- STEP 3: Test screen (reused for practice + real) -->
+  <div id="step-trial" class="step">
+    <div id="trial-label" style="font-size:13px;color:#666;margin-bottom:10px;text-align:center"></div>
+    <div id="test-screen">
+      <p id="wait-msg">Wait for the red circle...</p>
+      <button id="red-circle" onclick="circleClicked()"></button>
+    </div>
+    <p id="too-early-msg" style="font-size:13px;color:#dc2626;text-align:center;margin-top:8px;display:none">
+      Too early! Wait for the red circle. Click to try again.
+    </p>
+  </div>
+
+  <!-- STEP 4: Practice result — proceed to real trial -->
+  <div id="step-practice-result" class="step">
+    <h1>Practice Complete</h1>
+    <p class="subtitle">Your practice result (not recorded):</p>
+    <div class="result-card" style="background:#fefce8;border-color:#fde68a">
+      <div class="result-ms" style="color:#b45309" id="practice-ms">—</div>
+      <div class="result-sub">milliseconds (practice — not saved)</div>
+    </div>
+    <div class="instructions">
+      Now the <strong>real trial</strong> begins. This result <strong>will be recorded</strong>.
+      Stay focused and click the red circle as fast as you can.
+    </div>
+    <button class="btn" onclick="startTrial('real')">Start recorded trial →</button>
+  </div>
+
+  <!-- STEP 5: Real trial result -->
+  <div id="step-result" class="step">
+    <h1>Result Recorded <span class="tag tag-recorded">Saved</span></h1>
+
+    <div class="result-card">
+      <div class="result-ms" id="result-ms">—</div>
+      <div class="result-sub">milliseconds</div>
+    </div>
+
+    <div class="section-title">Participant summary</div>
+    <div class="summary-row"><span>Name</span><span id="r-name">—</span></div>
+    <div class="summary-row"><span>Age</span><span id="r-age">—</span></div>
+    <div class="summary-row"><span>Gender</span><span id="r-gender">—</span></div>
+    <div class="summary-row"><span>Dominant hand</span><span id="r-hand">—</span></div>
+    <div class="summary-row"><span>Hours of sleep</span><span id="r-sleep">—</span></div>
+    <div class="summary-row"><span>Reaction time</span><span id="r-rt" style="color:#16a34a">—</span></div>
+
+    <button class="btn" onclick="nextParticipant()" style="margin-top:20px">
+      + Add next participant
+    </button>
+    <button class="btn secondary" onclick="exportCSV()" style="margin-top:8px">
+      ↓ Download data as CSV
+    </button>
+  </div>
+
+  <!-- Data table (always visible once data exists) -->
+  <div id="data-section" style="display:none;margin-top:28px;border-top:1px solid #e5e7eb;padding-top:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="section-title" style="margin-bottom:0">
+        All recorded participants (<span id="count">0</span>)
+      </span>
+      <button class="btn green" onclick="exportCSV()"
+        style="width:auto;padding:7px 14px;font-size:12px;margin-top:0">
+        ↓ CSV
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Age</th>
+            <th>RT (ms)</th><th>Gender</th><th>Hand</th><th>Sleep (h)</th>
+          </tr>
+        </thead>
+        <tbody id="data-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  var records = [];
+  var currentParticipant = {};
+  var stimulusTime = 0;
+  var currentMode = '';   // 'practice' or 'real'
+  var stimulusShown = false;
+  var delayTimer = null;
+
+  // ── Step navigation ────────────────────────────────────────────────────────
+  function showStep(id) {
+    var steps = document.querySelectorAll('.step');
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].classList.remove('active');
+    }
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ── Form submission ────────────────────────────────────────────────────────
+  function submitForm() {
+    var name  = document.getElementById('inp-name').value.trim();
+    var age   = parseInt(document.getElementById('inp-age').value, 10);
+    var gender= document.getElementById('inp-gender').value;
+    var hand  = document.getElementById('inp-hand').value;
+    var sleep = parseFloat(document.getElementById('inp-sleep').value);
+    var err   = document.getElementById('form-err');
+
+    if (!name || isNaN(age) || age < 25 || age > 70 ||
+        !gender || !hand || isNaN(sleep) || sleep < 0) {
+      err.style.display = 'block';
+      return;
+    }
+
+    err.style.display = 'none';
+    currentParticipant = {
+      name:   name,
+      age:    age,
+      gender: gender,
+      hand:   hand,
+      sleep:  sleep
+    };
+
+    showStep('step-practice-intro');
+  }
+
+  // ── Start a trial ──────────────────────────────────────────────────────────
+  function startTrial(mode) {
+    currentMode    = mode;
+    stimulusShown  = false;
+
+    var label = document.getElementById('trial-label');
+    label.innerHTML = mode === 'practice'
+      ? '<span class="tag tag-practice">Practice — not recorded</span>'
+      : '<span class="tag tag-recorded">Real trial — will be recorded</span>';
+
+    // Reset screen
+    var screen = document.getElementById('test-screen');
+    screen.className = 'visible';
+
+    document.getElementById('wait-msg').style.display    = 'block';
+    document.getElementById('too-early-msg').style.display = 'none';
+    document.getElementById('red-circle').className      = '';  // hide circle
+
+    showStep('step-trial');
+
+    // Random delay: 2000–6000 ms  (Math.random() generates 0–1)
+    var delay = Math.random() * 4000 + 2000;
+
+    delayTimer = setTimeout(function() {
+      document.getElementById('wait-msg').style.display = 'none';
+      document.getElementById('red-circle').className   = 'show';
+      stimulusShown = true;
+      stimulusTime  = performance.now();   // record exact appearance time
+    }, delay);
+  }
+
+  // ── Circle clicked ─────────────────────────────────────────────────────────
+  function circleClicked() {
+    if (!stimulusShown) return;   // safety guard
+
+    // Calculate reaction time: click time minus stimulus appearance time
+    var reactionTime = Math.round(performance.now() - stimulusTime);
+
+    // Hide the test screen
+    document.getElementById('test-screen').className = '';
+    document.getElementById('red-circle').className  = '';
+    stimulusShown = false;
+
+    if (currentMode === 'practice') {
+      // Show practice result, don't save
+      document.getElementById('practice-ms').textContent = reactionTime + ' ms';
+      showStep('step-practice-result');
+
+    } else {
+      // Save result
+      var rec = {
+        name:   currentParticipant.name,
+        age:    currentParticipant.age,
+        rt:     reactionTime,
+        gender: currentParticipant.gender,
+        hand:   currentParticipant.hand,
+        sleep:  currentParticipant.sleep
+      };
+      records.push(rec);
+
+      // Display result
+      document.getElementById('result-ms').textContent = reactionTime + ' ms';
+      document.getElementById('r-name').textContent    = rec.name;
+      document.getElementById('r-age').textContent     = rec.age + ' years';
+      document.getElementById('r-gender').textContent  = rec.gender;
+      document.getElementById('r-hand').textContent    = rec.hand;
+      document.getElementById('r-sleep').textContent   = rec.sleep + ' h';
+      document.getElementById('r-rt').textContent      = reactionTime + ' ms';
+
+      addTableRow(rec, records.length);
+      updateCount();
+      showStep('step-result');
+    }
+  }
+
+  // ── Add row to data table ──────────────────────────────────────────────────
+  function addTableRow(rec, n) {
+    var tbody = document.getElementById('data-tbody');
+    var tr    = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + n + '</td>' +
+      '<td>' + rec.name + '</td>' +
+      '<td>' + rec.age + '</td>' +
+      '<td><strong>' + rec.rt + '</strong></td>' +
+      '<td>' + rec.gender + '</td>' +
+      '<td>' + rec.hand + '</td>' +
+      '<td>' + rec.sleep + '</td>';
+    tbody.appendChild(tr);
+    document.getElementById('data-section').style.display = 'block';
+  }
+
+  function updateCount() {
+    document.getElementById('count').textContent = records.length;
+  }
+
+  // ── Next participant ───────────────────────────────────────────────────────
+  function nextParticipant() {
+    document.getElementById('inp-name').value   = '';
+    document.getElementById('inp-age').value    = '';
+    document.getElementById('inp-gender').value = '';
+    document.getElementById('inp-hand').value   = '';
+    document.getElementById('inp-sleep').value  = '';
+    showStep('step-form');
+  }
+
+  // ── Export to CSV ──────────────────────────────────────────────────────────
+  function exportCSV() {
+    if (records.length === 0) {
+      alert('No data recorded yet.');
+      return;
+    }
+    var csv = 'No.,Name,Age,RT_ms,Gender,Hand,Sleep_h\n';
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      csv += (i + 1) + ',' + r.name + ',' + r.age + ',' +
+             r.rt + ',' + r.gender + ',' + r.hand + ',' + r.sleep + '\n';
+    }
+    var blob = new Blob([csv], { type: 'text/csv' });
+    var url  = URL.createObjectURL(blob);
+    var a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'reaction_time_data.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
